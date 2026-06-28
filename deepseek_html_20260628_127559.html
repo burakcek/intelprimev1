@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelProbe — Military & Tech Intelligence</title>
+    <!-- Same CSS as your original, unchanged -->
+    <style>
+        /* ... PASTE YOUR FULL CSS HERE ... */
+    </style>
+</head>
+<body>
+    <!-- Same header, search section, content layout -->
+    <header>
+        <div class="logo">Intel<span>Probe</span></div>
+        <div class="header-right">
+            <div class="sys-badge">CLASSIFIED INTEL</div>
+            <div class="query-count" id="q-count"></div>
+        </div>
+    </header>
+
+    <!-- SEARCH HERO -->
+    <div class="search-section">
+        <div class="search-eyebrow">Military & Technical Intelligence System</div>
+        <div class="search-title">Analyze Any <em>Weapon,</em><br>Platform or System</div>
+        <div class="search-sub">Enter a military or technical product — get combat capabilities, integrity score, market value, history and full intelligence brief.</div>
+        <div class="search-wrap">
+            <input class="search-input" id="search-input" type="text" placeholder="e.g. F-35, KAAN, Bayraktar TB2..."
+                onkeydown="if(event.key==='Enter') doSearch()">
+            <button class="btn-search" id="search-btn" onclick="doSearch()">▶ ANALYZE</button>
+        </div>
+        <div class="quick-tags">
+            <!-- same quick tags -->
+            <span class="quick-tag" onclick="quickSearch('F-35 Lightning II')">F-35 Lightning II</span>
+            <span class="quick-tag" onclick="quickSearch('Bayraktar TB2')">Bayraktar TB2</span>
+            <span class="quick-tag" onclick="quickSearch('KAAN Fighter Jet')">KAAN</span>
+            <!-- ... others ... -->
+        </div>
+    </div>
+
+    <div id="content">
+        <div class="loading-panel" id="loading-panel">
+            <div class="load-title">// Retrieving Intelligence Data</div>
+            <div class="load-steps" id="load-steps"></div>
+        </div>
+        <div class="result-masthead" id="result-masthead">
+            <div class="masthead-top">
+                <div>
+                    <div class="masthead-id" id="m-id">INTEL BRIEF — CLASSIFIED</div>
+                    <div class="masthead-name" id="m-name">—</div>
+                    <div class="masthead-origin" id="m-origin">—</div>
+                </div>
+                <div class="masthead-score">
+                    <div class="score-ring">
+                        <div class="score-num" id="m-score">—</div>
+                        <div class="score-denom">/10</div>
+                    </div>
+                    <div class="score-label">OVERALL</div>
+                </div>
+            </div>
+            <div class="masthead-stats" id="m-stats"></div>
+        </div>
+        <div class="articles-section" id="articles-section">
+            <div class="section-divider">Top Intelligence Sources</div>
+            <div class="articles-grid" id="articles-grid"></div>
+        </div>
+        <div id="intel-cards"></div>
+        <div class="export-row" id="export-row">
+            <button class="btn-export" onclick="copyBrief()">📋 Copy Brief</button>
+            <button class="btn-export" onclick="clearResult()">✕ New Search</button>
+        </div>
+        <div class="search-history" id="search-history">
+            <div class="section-divider">Recent Queries</div>
+            <div class="hist-items" id="hist-items"></div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ CHANGE THIS TO YOUR BACKEND URL AFTER DEPLOYMENT
+        const BACKEND_URL = 'https://your-backend.onrender.com/api/analyze';
+        // (replace with your actual backend URL)
+
+        let searchHistory = [];
+        let queryCount = 0;
+        let lastResult = null;
+
+        function quickSearch(term) {
+            document.getElementById('search-input').value = term;
+            doSearch();
+        }
+
+        function clearResult() {
+            document.getElementById('result-masthead').classList.remove('visible');
+            document.getElementById('articles-section').classList.remove('visible');
+            document.getElementById('intel-cards').innerHTML = '';
+            document.getElementById('export-row').classList.remove('visible');
+            document.getElementById('loading-panel').classList.remove('visible');
+        }
+
+        async function doSearch() {
+            const query = document.getElementById('search-input').value.trim();
+            if (!query) return;
+
+            clearResult();
+            document.getElementById('search-btn').disabled = true;
+
+            // loading animation
+            const loadPanel = document.getElementById('loading-panel');
+            loadPanel.classList.add('visible');
+            const steps = [
+                'Scanning military databases...',
+                'Retrieving combat specifications...',
+                'Analyzing procurement records & market value...',
+                'Cross-referencing open-source intelligence...',
+                'Compiling capability assessment...',
+                'Generating intelligence brief...',
+            ];
+            const stepsEl = document.getElementById('load-steps');
+            stepsEl.innerHTML = steps.map((s, i) =>
+                `<div class="load-step" id="ls-${i}"><div class="step-bullet"></div>${s}</div>`
+            ).join('');
+
+            let si = 0;
+            const stepTimer = setInterval(() => {
+                if (si > 0) document.getElementById(`ls-${si - 1}`).className = 'load-step done';
+                if (si < steps.length) {
+                    document.getElementById(`ls-${si}`).className = 'load-step active';
+                    si++;
+                } else {
+                    clearInterval(stepTimer);
+                }
+            }, 420);
+
+            try {
+                // ── CALL YOUR BACKEND ──
+                const res = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+
+                if (!res.ok) {
+                    throw new Error(`Server responded with ${res.status}`);
+                }
+
+                const result = await res.json();
+
+                clearInterval(stepTimer);
+                steps.forEach((_, i) => {
+                    const el = document.getElementById(`ls-${i}`);
+                    if (el) el.className = 'load-step done';
+                });
+
+                // Track history
+                queryCount++;
+                document.getElementById('q-count').textContent = `${queryCount} QUERIES`;
+                if (!searchHistory.includes(query)) {
+                    searchHistory.unshift(query);
+                    if (searchHistory.length > 8) searchHistory.pop();
+                }
+
+                lastResult = result;
+                setTimeout(() => {
+                    loadPanel.classList.remove('visible');
+                    renderResult(result);
+                }, 400);
+
+            } catch (e) {
+                clearInterval(stepTimer);
+                loadPanel.classList.remove('visible');
+                document.getElementById('intel-cards').innerHTML = `
+                    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:32px;text-align:center;color:var(--text)">
+                        <div style="font-size:1.5rem;margin-bottom:12px">⚠</div>
+                        <div style="font-family:var(--display);color:var(--white);margin-bottom:8px">INTELLIGENCE RETRIEVAL FAILED</div>
+                        <div style="font-size:0.78rem">${e.message}. Check backend connection.</div>
+                    </div>`;
+                document.getElementById('search-btn').disabled = false;
+            }
+        }
+
+        // ── RENDER FUNCTION (exactly the same as your original) ──
+        function renderResult(r) {
+            // ... paste the full renderResult() from your original code ...
+            // (no changes needed)
+        }
+
+        function renderHistory() { /* same */ }
+        function copyBrief() { /* same */ }
+
+        // Expose to global scope
+        window.quickSearch = quickSearch;
+        window.doSearch = doSearch;
+        window.clearResult = clearResult;
+        window.copyBrief = copyBrief;
+    </script>
+</body>
+</html>
