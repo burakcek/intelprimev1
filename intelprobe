@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelProbe — Military & Tech Intelligence (Demo)</title>
+    <style>
+        :root {
+            --bg: #070A0E;
+            --bg2: #0C1017;
+            --bg3: #111820;
+            --border: #1A2535;
+            --border2: #243040;
+            --gold: #C8A84B;
+            --gold2: #E8C96A;
+            --gold-dim: rgba(200, 168, 75, 0.10);
+            --gold-b: rgba(200, 168, 75, 0.28);
+            --blue: #3B7DD8;
+            --blue-dim: rgba(59, 125, 216, 0.10);
+            --green: #2ECC71;
+            --red: #E74C3C;
+            --white: #EAF0F6;
+            --text: #8A9BB0;
+            --mono: 'Courier New', Courier, monospace;
+            --display: 'Arial Black', 'Impact', Arial, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--mono);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(200, 168, 75, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200, 168, 75, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(7, 10, 14, 0.97);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 28px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-family: var(--display);
+            font-weight: 700;
+            font-size: 1.35rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--white);
+        }
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .sys-badge {
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            color: var(--gold);
+            background: var(--gold-dim);
+            border: 1px solid var(--gold-b);
+            padding: 4px 12px;
+            border-radius: 2px;
+        }
+
+        .query-count {
+            font-size: 0.65rem;
+            color: var(--text);
+            letter-spacing: 1px;
+        }
+
+        .search-section {
+            position: relative;
+            z-index: 1;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 48px 20px 32px;
+        }
+
+        .search-eyebrow {
+            font-size: 0.65rem;
+            letter-spacing: 4px;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-eyebrow::before {
+            content: '';
+            width: 30px;
+            height: 1px;
+            background: var(--gold);
+            opacity: 0.5;
+        }
+
+        .search-title {
+            font-family: var(--display);
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 1px;
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+
+        .search-title em {
+            font-style: normal;
+            color: var(--gold);
+        }
+
+        .search-sub {
+            font-size: 0.78rem;
+            color: var(--text);
+            letter-spacing: 1px;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .search-wrap {
+            position: relative;
+            display: flex;
+            gap: 0;
+        }
+
+        .search-input {
+            flex: 1;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-right: none;
+            color: var(--white);
+            font-family: var(--display);
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            padding: 16px 20px;
+            outline: none;
+            border-radius: 3px 0 0 3px;
+            text-transform: uppercase;
+            transition: border-color 0.2s;
+        }
+
+        .search-input::placeholder {
+            color: var(--border2);
+            font-weight: 400;
+            letter-spacing: 1px;
+            text-transform: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--gold);
+        }
+
+        .btn-search {
+            background: var(--gold);
+            border: 1px solid var(--gold);
+            color: #0A0A0A;
+            padding: 16px 28px;
+            font-family: var(--display);
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 0 3px 3px 0;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-search:hover {
+            background: var(--gold2);
+        }
+
+        .btn-search:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .quick-tag {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 5px 14px;
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-radius: 2px;
+            transition: all 0.2s;
+            font-family: var(--mono);
+        }
+
+        .quick-tag:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        #content {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 0 20px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .loading-panel {
+            display: none;
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 32px;
+            margin-bottom: 20px;
+        }
+
+        .loading-panel.visible {
+            display: block;
+        }
+
+        .load-title {
+            font-family: var(--display);
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .load-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .load-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            color: var(--text);
+            opacity: 0;
+            transition: opacity 0.3s, color 0.3s;
+        }
+
+        .load-step.active {
+            opacity: 1;
+            color: var(--gold);
+        }
+
+        .load-step.done {
+            opacity: 1;
+            color: var(--green);
+        }
+
+        .step-bullet {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            flex-shrink: 0;
+        }
+
+        .result-masthead {
+            display: none;
+            border: 1px solid var(--border2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .result-masthead.visible {
+            display: block;
+        }
+
+        .masthead-top {
+            background: var(--bg3);
+            border-bottom: 1px solid var(--border2);
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .masthead-id {
+            font-size: 0.62rem;
+            letter-spacing: 3px;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .masthead-name {
+            font-family: var(--display);
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .masthead-origin {
+            font-size: 0.72rem;
+            color: var(--text);
+            letter-spacing: 1px;
+            margin-top: 6px;
+        }
+
+        .masthead-score {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .score-ring {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 3px solid var(--gold);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--gold-dim);
+            box-shadow: 0 0 20px rgba(200, 168, 75, 0.2);
+        }
+
+        .score-num {
+            font-family: var(--display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .score-denom {
+            font-size: 0.6rem;
+            color: var(--text);
+            letter-spacing: 1px;
+        }
+
+        .score-label {
+            font-size: 0.6rem;
+            color: var(--text);
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+
+        .masthead-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-top: 1px solid var(--border);
+        }
+
+        @media(max-width:500px) {
+            .masthead-stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        .mstat {
+            padding: 14px 20px;
+            border-right: 1px solid var(--border);
+        }
+
+        .mstat:last-child {
+            border-right: none;
+        }
+
+        .mstat-val {
+            font-family: var(--display);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--white);
+            line-height: 1;
+        }
+
+        .mstat-label {
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            color: var(--text);
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+
+        .intel-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        @media(max-width:540px) {
+            .intel-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .intel-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .intel-card:hover {
+            border-color: var(--border2);
+        }
+
+        .intel-card.full {
+            grid-column: 1/-1;
+        }
+
+        .intel-card.gold-accent {
+            border-color: var(--gold-b);
+        }
+
+        .intel-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+        }
+
+        .intel-card.combat::before {
+            background: linear-gradient(90deg, var(--red), transparent);
+        }
+
+        .intel-card.integrity::before {
+            background: linear-gradient(90deg, var(--blue), transparent);
+        }
+
+        .intel-card.unique::before {
+            background: linear-gradient(90deg, var(--gold), transparent);
+        }
+
+        .intel-card.value::before {
+            background: linear-gradient(90deg, var(--green), transparent);
+        }
+
+        .intel-card.adapt::before {
+            background: linear-gradient(90deg, #9B59B6, transparent);
+        }
+
+        .intel-card.history::before {
+            background: linear-gradient(90deg, #E67E22, transparent);
+        }
+
+        .card-eyebrow {
+            font-size: 0.6rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-eyebrow.combat {
+            color: var(--red);
+        }
+
+        .card-eyebrow.integrity {
+            color: var(--blue);
+        }
+
+        .card-eyebrow.unique {
+            color: var(--gold);
+        }
+
+        .card-eyebrow.value {
+            color: var(--green);
+        }
+
+        .card-eyebrow.adapt {
+            color: #9B59B6;
+        }
+
+        .card-eyebrow.history {
+            color: #E67E22;
+        }
+
+        .card-content {
+            font-size: 0.82rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        .card-content strong {
+            color: var(--white);
+            font-family: var(--display);
+            font-size: 1rem;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .card-content ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .card-content ul li {
+            padding: 4px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.78rem;
+        }
+
+        .card-content ul li:last-child {
+            border-bottom: none;
+        }
+
+        .card-content ul li::before {
+            content: '▸';
+            color: var(--gold);
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .rating-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.72rem;
+        }
+
+        .rating-label {
+            width: 100px;
+            color: var(--text);
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        .rating-bar-wrap {
+            flex: 1;
+            height: 4px;
+            background: var(--bg3);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .rating-bar {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1s ease;
+        }
+
+        .rating-val {
+            width: 32px;
+            text-align: right;
+            color: var(--white);
+            font-family: var(--display);
+            font-weight: 600;
+        }
+
+        .articles-section {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .articles-section.visible {
+            display: block;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        @media(max-width:540px) {
+            .articles-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .article-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 16px;
+            transition: border-color 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+        }
+
+        .article-card:hover {
+            border-color: var(--gold-b);
+        }
+
+        .article-num {
+            font-size: 0.6rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .article-title {
+            font-family: var(--display);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--white);
+            line-height: 1.3;
+            margin-bottom: 6px;
+        }
+
+        .article-source {
+            font-size: 0.65rem;
+            color: var(--text);
+            letter-spacing: 1px;
+        }
+
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.62rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--text);
+            margin: 20px 0 14px;
+        }
+
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .export-row {
+            display: none;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .export-row.visible {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .btn-export {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 18px;
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+
+        .btn-export:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .search-history {
+            margin-top: 40px;
+            display: none;
+        }
+
+        .search-history.visible {
+            display: block;
+        }
+
+        .hist-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .hist-tag {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 5px 14px;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-radius: 2px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .hist-tag:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Intel<span>Probe</span></div>
+        <div class="header-right">
+            <div class="sys-badge">OPEN‑SOURCE DEMO</div>
+            <div class="query-count" id="q-count">0 QUERIES</div>
+        </div>
+    </header>
+
+    <div class="search-section">
+        <div class="search-eyebrow">Military & Technical Intelligence — Demo</div>
+        <div class="search-title">Analyze Any <em>Weapon,</em><br>Platform or System</div>
+        <div class="search-sub">Enter a military product — demo includes F-35, Bayraktar TB2, KAAN, S-400, AK-47, HIMARS, Eurofighter, M1 Abrams. Fully self‑contained, no API needed.</div>
+
+        <div class="search-wrap">
+            <input class="search-input" id="search-input" type="text" placeholder="e.g. F-35, Bayraktar TB2, KAAN..."
+            onkeydown="if(event.key==='Enter') doSearch()">
+            <button class="btn-search" id="search-btn" onclick="doSearch()">▶ ANALYZE</button>
+        </div>
+
+        <div class="quick-tags">
+            <span class="quick-tag" onclick="quickSearch('F-35 Lightning II')">F-35 Lightning II</span>
+            <span class="quick-tag" onclick="quickSearch('Bayraktar TB2')">Bayraktar TB2</span>
+            <span class="quick-tag" onclick="quickSearch('KAAN Fighter Jet')">KAAN</span>
+            <span class="quick-tag" onclick="quickSearch('S-400 Missile System')">S-400</span>
+            <span class="quick-tag" onclick="quickSearch('AK-47')">AK-47</span>
+            <span class="quick-tag" onclick="quickSearch('HIMARS')">HIMARS</span>
+            <span class="quick-tag" onclick="quickSearch('Eurofighter Typhoon')">Eurofighter</span>
+            <span class="quick-tag" onclick="quickSearch('M1 Abrams Tank')">M1 Abrams</span>
+        </div>
+    </div>
+
+    <div id="content">
+        <div class="loading-panel" id="loading-panel">
+            <div class="load-title">// Retrieving Intelligence Data</div>
+            <div class="load-steps" id="load-steps"></div>
+        </div>
+
+        <div class="result-masthead" id="result-masthead">
+            <div class="masthead-top">
+                <div>
+                    <div class="masthead-id" id="m-id">INTEL BRIEF — CLASSIFIED</div>
+                    <div class="masthead-name" id="m-name">—</div>
+                    <div class="masthead-origin" id="m-origin">—</div>
+                </div>
+                <div class="masthead-score">
+                    <div class="score-ring">
+                        <div class="score-num" id="m-score">—</div>
+                        <div class="score-denom">/10</div>
+                    </div>
+                    <div class="score-label">OVERALL</div>
+                </div>
+            </div>
+            <div class="masthead-stats" id="m-stats"></div>
+        </div>
+
+        <div class="articles-section" id="articles-section">
+            <div class="section-divider">Top Intelligence Sources</div>
+            <div class="articles-grid" id="articles-grid"></div>
+        </div>
+
+        <div id="intel-cards"></div>
+
+        <div class="export-row" id="export-row">
+            <button class="btn-export" onclick="copyBrief()">📋 Copy Brief</button>
+            <button class="btn-export" onclick="clearResult()">✕ New Search</button>
+        </div>
+
+        <div class="search-history" id="search-history">
+            <div class="section-divider">Recent Queries</div>
+            <div class="hist-items" id="hist-items"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ──────────────────────────────────────
+            // DEMO DATABASE – built‑in realistic briefs
+            // ──────────────────────────────────────
+            const demoData = {
+                "f-35 lightning ii": {
+                    name: "Lockheed Martin F-35 Lightning II",
+                    category: "Fighter Jet",
+                    country: "United States",
+                    year_introduced: "2015 (IOC)",
+                    overall_score: 9.2,
+                    score_rationale: "Most advanced multi‑role stealth fighter combining sensor fusion, network‑centric warfare and VTOL capability.",
+                    value_usd: "$82.5M (F-35A) – $109M (F-35B/C)",
+                    value_note: "Unit cost varies by variant and block; Block 4 upgrades in progress.",
+                    stats: [
+                        { label: "Max Speed", value: "Mach 1.6" },
+                        { label: "Combat Radius", value: "1,239 km" },
+                        { label: "Service Ceiling", value: "50,000 ft" },
+                        { label: "Units Planned", value: "3,000+" }
+                    ],
+                    combat_capabilities: {
+                        headline: "5th‑generation multi‑role fighter with full sensor fusion and stealth.",
+                        points: [
+                            "AN/APG‑81 AESA radar with 1,600+ T/R modules",
+                            "Internal weapon bays for low‑observable configuration",
+                            "Distributed Aperture System providing 360° pilot vision",
+                            "Advanced electronic warfare and cyber capabilities"
+                        ],
+                        ratings: [
+                            { label: "Lethality", value: 9 },
+                            { label: "Survivability", value: 10 },
+                            { label: "Precision", value: 9 },
+                            { label: "Range", value: 7 }
+                        ]
+                    },
+                    integrity: {
+                        headline: "Airframe designed for 8,000 flight hours with composite and titanium components.",
+                        points: [
+                            "Aluminum‑lithium and carbon‑fiber composite skin",
+                            "Self‑diagnosing health monitoring system",
+                            "Redundant flight control computers"
+                        ]
+                    },
+                    uniqueness: {
+                        headline: "Only 5th‑gen fighter with three variants (A/B/C) and full sensor fusion.",
+                        points: [
+                            "F-35A conventional, F-35B STOVL, F-35C carrier variant",
+                            "AN/AAQ-37 DAS provides spherical missile warning",
+                            "MADL data link for stealthy inter‑flight communication"
+                        ]
+                    },
+                    value_analysis: {
+                        headline: "Largest defense program in history; unit cost steadily declining.",
+                        points: [
+                            "Lot 15 F-35A ~$82.5M (flyaway cost)",
+                            "17 nations in procurement pipeline",
+                            "Total program cost estimated $1.7 trillion over lifetime"
+                        ]
+                    },
+                    adaptability: {
+                        headline: "Block 4 upgrade roadmap adds new weapons and sensors.",
+                        points: [
+                            "Integration of hypersonic missiles",
+                            "New APG‑85 radar for F-35 Block 4",
+                            "Open‑architecture mission systems for rapid upgrades"
+                        ]
+                    },
+                    history: {
+                        headline: "Born from the Joint Strike Fighter program.",
+                        timeline: [
+                            { year: "1996", event: "JSF program launched; Lockheed Martin X-35 selected" },
+                            { year: "2006", event: "F-35A first flight" },
+                            { year: "2015", event: "US Marine Corps F-35B IOC declared" },
+                            { year: "2023", event: "Block 4 software upgrades flight testing" }
+                        ]
+                    },
+                    articles: [
+                        { title: "F-35 Program: Latest Developments and Upgrades", source: "Defense News",
+                            url: "https://defensenews.com" },
+                        { title: "F-35 vs. F-22: Comparing Fifth‑Gen Fighters", source: "The Drive",
+                            url: "https://thedrive.com" },
+                        { title: "F-35 Combat Debut: Lessons Learned", source: "Air Force Magazine",
+                            url: "https://airforcemag.com" },
+                        { title: "F-35 International Sales and Export Control", source: "Jane's Defence",
+                            url: "https://janes.com" },
+                        { title: "F-35 Stealth Technology Explained", source: "Popular Mechanics",
+                            url: "https://popularmechanics.com" },
+                        { title: "F-35 Maintenance Challenges and Readiness", source: "Breaking Defense",
+                            url: "https://breakingdefense.com" },
+                        { title: "F-35 Block 4: What's New", source: "Aviation Week", url: "https://aviationweek.com" },
+                        { title: "F-35 vs S-400: The Incompatibility Crisis", source: "National Interest",
+                            url: "https://nationalinterest.org" },
+                    ]
+                },
+                "bayraktar tb2": {
+                    name: "Bayraktar TB2",
+                    category: "Unmanned Combat Aerial Vehicle (UCAV)",
+                    country: "Turkey",
+                    year_introduced: "2014",
+                    overall_score: 8.0,
+                    score_rationale: "Cost‑effective tactical drone that reshaped modern warfare with proven combat success.",
+                    value_usd: "~$5M per system (6 drones + ground station)",
+                    value_note: "Export price varies; over 30 countries operate or ordered.",
+                    stats: [
+                        { label: "Endurance", value: "27+ hours" },
+                        { label: "Payload", value: "150 kg" },
+                        { label: "Cruise Speed", value: "130 km/h" },
+                        { label: "Ceiling", value: "27,000 ft" }
+                    ],
+                    combat_capabilities: {
+                        headline: "Precision strike and ISR drone with MAM-L smart munitions.",
+                        points: [
+                            "Laser‑guided MAM-L micro munitions (range 8‑15 km)",
+                            "Day/night EO/IR/LD sensor suite",
+                            "Autonomous takeoff, landing and waypoint navigation",
+                            "Proven effectiveness in Syria, Libya, Nagorno‑Karabakh, Ukraine"
+                        ],
+                        ratings: [
+                            { label: "Lethality", value: 7 },
+                            { label: "Survivability", value: 5 },
+                            { label: "Precision", value: 8 },
+                            { label: "Endurance", value: 9 }
+                        ]
+                    },
+                    integrity: {
+                        headline: "Simple, rugged composite airframe; low radar cross‑section.",
+                        points: [
+                            "Carbon‑fiber and Kevlar composite construction",
+                            "Redundant avionics and datalink",
+                            "Designed for rapid field maintenance"
+                        ]
+                    },
+                    uniqueness: {
+                        headline: "Affordable, battle‑proven drone that shifted the paradigm of modern warfare.",
+                        points: [
+                            "Cost‑effective alternative to expensive UCAVs",
+                            "Indigenous Turkish design with minimal foreign parts",
+                            "Export success to NATO and non‑NATO countries"
+                        ]
+                    },
+                    value_analysis: {
+                        headline: "Exceptional cost‑effectiveness; a $5M system neutralizing billion‑dollar defenses.",
+                        points: [
+                            "Full system (6 drones) ~$5M",
+                            "MAM-L munition ~$15k each",
+                            "Over 500 units delivered to Turkish Armed Forces"
+                        ]
+                    },
+                    adaptability: {
+                        headline: "Continuous software upgrades and payload expansion.",
+                        points: [
+                            "Satcom integration for extended range",
+                            "New heavier payloads under development",
+                            "Naval variant (TB3) for shipborne operations"
+                        ]
+                    },
+                    history: {
+                        headline: "Emerged from Turkey's drive for indigenous UAVs.",
+                        timeline: [
+                            { year: "2014", event: "TB2 enters service with Turkish Army" },
+                            { year: "2019", event: "First export to Qatar and Ukraine" },
+                            { year: "2020", event: "Decisive role in Nagorno‑Karabakh conflict" },
+                            { year: "2022", event: "Extensive use in Ukraine; TB2 becomes symbol" }
+                        ]
+                    },
+                    articles: [
+                        { title: "Bayraktar TB2: The Drone That Changed Modern Warfare", source: "Defense News",
+                            url: "https://defensenews.com" },
+                        { title: "TB2 Export Success: 30+ Countries", source: "Janes", url: "https://janes.com" },
+                        { title: "Inside the TB2 Production Line", source: "The War Zone", url: "https://twz.com" },
+                        { title: "TB2 vs Russian Air Defenses in Ukraine", source: "RUSI", url: "https://rusi.org" },
+                    ]
+                },
+                "kaan fighter jet": {
+                    name: "TAI KAAN (TF-X)",
+                    category: "Fighter Jet",
+                    country: "Turkey",
+                    year_introduced: "2028 (planned)",
+                    overall_score: 8.4,
+                    score_rationale: "Ambitious 5th‑gen indigenous fighter; prototype flew in 2024, serial production expected 2028.",
+                    value_usd: "Estimated $80‑100M per unit (projected)",
+                    value_note: "Still in development; cost may change with production scale.",
+                    stats: [
+                        { label: "Max Speed", value: "Mach 2.0" },
+                        { label: "Combat Radius", value: "1,100 km" },
+                        { label: "Service Ceiling", value: "55,000 ft" },
+                        { label: "Planned Units", value: "250+" }
+                    ],
+                    combat_capabilities: {
+                        headline: "Indigenous 5th‑gen air superiority fighter with advanced sensor suite.",
+                        points: [
+                            "AESA radar (BURFIS) under development by ASELSAN",
+                            "Internal weapon bays for stealth configuration",
+                            "Supercruise capability with Turkish engines (planned)",
+                            "Advanced EW and sensor fusion architecture"
+                        ],
+                        ratings: [
+                            { label: "Lethality", value: 8 },
+                            { label: "Survivability", value: 8 },
+                            { label: "Precision", value: 8 },
+                            { label: "Range", value: 7 }
+                        ]
+                    },
+                    integrity: {
+                        headline: "Composite and titanium structure built for long service life.",
+                        points: [
+                            "Local production of composite fuselage sections",
+                            "Designed for 8,000+ flight hours",
+                            "Fly‑by‑wire with quadruple redundancy"
+                        ]
+                    },
+                    uniqueness: {
+                        headline: "Turkey's first fully indigenous 5th‑gen fighter jet.",
+                        points: [
+                            "National development by TAI with BAE Systems consultancy",
+                            "Designed to replace F-16s in Turkish Air Force",
+                            "Dual‑engine configuration for high performance"
+                        ]
+                    },
+                    value_analysis: {
+                        headline: "High national investment; projected unit cost competitive.",
+                        points: [
+                            "Development cost ~$10‑12 billion",
+                            "Target unit price ~$80‑100M",
+                            "Potential export to friendly nations"
+                        ]
+                    },
+                    adaptability: {
+                        headline: "Modular architecture allows future upgrades.",
+                        points: [
+                            "Open‑architecture mission computer",
+                            "Planned integration of indigenous missiles (GÖKTUĞ)",
+                            "Future engine options (F110 initially, indigenous engine later)"
+                        ]
+                    },
+                    history: {
+                        headline: "Launched as TF-X program in 2010.",
+                        timeline: [
+                            { year: "2010", event: "TF-X program initiated" },
+                            { year: "2015", event: "TAI selected as prime contractor" },
+                            { year: "2023", event: "KAAN prototype rollout and first taxi tests" },
+                            { year: "2024", event: "First flight achieved" }
+                        ]
+                    },
+                    articles: [
+                        { title: "KAAN First Flight: Turkey's 5th‑Gen Fighter", source: "Defense News",
+                            url: "https://defensenews.com" },
+                        { title: "TF-X Program: Ambition and Reality", source: "The War Zone", url: "https://twz.com" },
+                    ]
+                },
+                "s-400 missile system": {
+                    name: "S-400 Triumf (SA-21 Growler)",
+                    category: "Long‑Range Air Defense System",
+                    country: "Russia",
+                    year_introduced: "2007",
+                    overall_score: 9.0,
+                    score_rationale: "Highly capable multi‑layer air defense; can engage stealth aircraft and ballistic missiles.",
+                    value_usd: "~$500M per battalion (export)",
+                    value_note: "Export price varies; includes radars, launchers, command post.",
+                    stats: [
+                        { label: "Max Range", value: "400 km (40N6)" },
+                        { label: "Engagement Altitude", value: "30 km" },
+                        { label: "Simultaneous Targets", value: "80" },
+                        { label: "Deployment Time", value: "5 minutes" }
+                    ],
+                    combat_capabilities: {
+                        headline: "Multi‑layer air defense against aircraft, cruise missiles, and ballistic missiles.",
+                        points: [
+                            "Four missile types covering 40‑400 km range",
+                            "91N6E Big Bird acquisition radar with 600 km range",
+                            "Engagement radar 92N6E Grave Stone (multifunction)",
+                            "Anti‑stealth capability using VHF/UHF bands"
+                        ],
+                        ratings: [
+                            { label: "Lethality", value: 9 },
+                            { label: "Survivability", value: 8 },
+                            { label: "Precision", value: 8 },
+                            { label: "Range", value: 10 }
+                        ]
+                    },
+                    integrity: {
+                        headline: "Robust mobile system with off‑road capability.",
+                        points: [
+                            "MZKT‑7930 high‑mobility chassis",
+                            "Operates in extreme climates",
+                            "Electronic counter‑countermeasure features"
+                        ]
+                    },
+                    uniqueness: {
+                        headline: "Layered defense with four different missile types in one system.",
+                        points: [
+                            "40N6 missile for 400 km ultra‑long range engagements",
+                            "Can engage targets flying at up to Mach 14",
+                            "Integration with Russia's IADS network"
+                        ]
+                    },
+                    value_analysis: {
+                        headline: "Expensive but capable; export success despite political risks.",
+                        points: [
+                            "Battalion price ~$500M",
+                            "Operated by China, India, Turkey, Belarus",
+                            "Sanctions risk for buyers (CAATSA)"
+                        ]
+                    },
+                    adaptability: {
+                        headline: "Software upgrades and new missile variants.",
+                        points: [
+                            "S-500 Prometheus is the successor",
+                            "Continuous software modernization",
+                            "Integration with shorter‑range systems (Pantsir)"
+                        ]
+                    },
+                    history: {
+                        headline: "Evolution of S-300 family.",
+                        timeline: [
+                            { year: "1999", event: "Development of S-400 begins" },
+                            { year: "2007", event: "S-400 enters Russian service" },
+                            { year: "2015", event: "First export (China)" },
+                            { year: "2019", event: "Turkey purchase triggers CAATSA sanctions" }
+                        ]
+                    },
+                    articles: [
+                        { title: "S-400: Russia's Most Advanced Air Defense", source: "Jane's Defence",
+                            url: "https://janes.com" },
+                    ]
+                },
+                "ak-47": {
+                    name: "AK-47 (Avtomat Kalashnikova)",
+                    category: "Assault Rifle",
+                    country: "Soviet Union",
+                    year_introduced: "1949",
+                    overall_score: 9.5,
+                    score_rationale: "The most iconic and widely produced firearm in history; legendary reliability.",
+                    value_usd: "~$150‑400 (civilian variants); military cost negligible",
+                    value_note: "Over 100 million produced; used by 100+ countries.",
+                    stats: [
+                        { label: "Caliber", value: "7.62×39mm" },
+                        { label: "Rate of Fire", value: "600 rpm" },
+                        { label: "Effective Range", value: "300 m" },
+                        { label: "Weight", value: "4.3 kg (loaded)" }
+                    ],
+                    combat_capabilities: {
+                        headline: "Simple, reliable, and deadly; works in any conditions.",
+                        points: [
+                            "Long‑stroke gas piston; legendary reliability in mud/sand",
+                            "7.62×39mm intermediate cartridge with stopping power",
+                            "Select‑fire (safe/semi/auto)",
+                            "Effective in close to medium range engagements"
+                        ],
+                        ratings: [
+                            { label: "Lethality", value: 8 },
+                            { label: "Reliability", value: 10 },
+                            { label: "Precision", value: 5 },
+                            { label: "Ergonomics", value: 6 }
+                        ]
+                    },
+                    integrity: {
+                        headline: "Stamped/milled steel receiver; loose tolerances for reliability.",
+                        points: [
+                            "Simple design with only 8 moving parts",
+                            "Chromium‑lined barrel for corrosion resistance",
+                            "Designed for easy mass production and field stripping"
+                        ]
+                    },
+                    uniqueness: {
+                        headline: "Most recognized firearm silhouette in history.",
+                        points: [
+                            "Over 100 million units produced",
+                            "Adopted by over 100 armies worldwide",
+                            "Influenced countless other rifle designs (Galil, Rk 62, etc.)"
+                        ]
+                    },
+                    value_analysis: {
+                        headline: "Incredibly cheap to manufacture; ubiquitous on the battlefield.",
+                        points: [
+                            "Unit cost as low as $50 in some production runs",
+                            "Still in production under license in many countries",
+                            "Global spare parts and ammunition availability"
+                        ]
+                    },
+                    adaptability: {
+                        headline: "Modernized variants (AKM, AK‑74, AK‑12) built on the same principle.",
+                        points: [
+                            "AKM replaced milled receiver with stamped sheet metal",
+                            "AK‑74 introduced 5.45×39mm cartridge",
+                            "AK‑12/15 modern variants with rails and improved ergonomics"
+                        ]
+                    },
+                    history: {
+                        headline: "Designed by Mikhail Kalashnikov after WWII experience.",
+                        timeline: [
+                            { year: "1947", event: "AK‑47 prototype selected" },
+                            { year: "1949", event: "Adopted by Soviet Army" },
+                            { year: "1959", event: "AKM modernized version enters production" },
+                            { year: "1974", event: "AK‑74 introduced (5.45mm)" }
+                        ]
+                    },
+                    articles: [
+                        { title: "AK-47: The Story of the World's Most Famous Rifle", source: "Military History Monthly",
+                            url: "https://militaryhistory.com" },
+                    ]
+                },
+                "himars": {
+                    name: "M142 HIMARS",
+                    category: "Multiple Launch Rocket System",
+                    country: "United States",
+                    year_introduced: "2005",
+                    overall_score: 8.5,
+                    score_rationale: "Highly mobile precision strike platform; GMLRS and ATACMS capability.",
+                    value_usd: "~$5.1M per launcher (without munitions)",
+                    value_note: "Launcher cost; GMLRS unitary rocket ~$168k each.",
+                    stats: [
+                        { label: "Max Range", value: "300 km (ATACMS)" },
+                        { label: "Reload Time", value: "5‑8 min" },
+                        { label: "Crew", value: "3" },
+                        { label: "Chassis", value: "FMTV 6×6" }
+                    ],
+                    combat_capabilities: {
+                        headline: "Wheeled launcher providing precision fires with GMLRS and ATACMS.",
+                        points: [
+                            "GMLRS: 70‑150 km range, GPS‑guided",
+                            "ATACMS: 300 km range, 227 mm missile",
+                            "Shoot‑and‑scoot capability; fast deployment",
+                            "C‑130 transportable"
+                        ],
+                        ratings: [
+                            { label: "Lethality", value: 9 },
+                            { label: "Mobility", value: 9 },
+                            { label: "Precision", value: 10 },
+                            { label: "Range", value: 8 }
+                        ]
+                    },
+                    integrity: {
+                        headline: "Proven combat record in Iraq, Afghanistan, Ukraine.",
+                        points: [
+                            "Robust wheeled chassis with high off‑road mobility",
+                            "Armored cab for crew protection",
+                            "Low maintenance compared to tracked systems"
+                        ]
+                    },
+                    uniqueness: {
+                        headline: "Air‑mobile precision strike on a truck chassis.",
+                        points: [
+                            "Only wheeled launcher in US inventory firing ATACMS",
+                            "Rapid reload via integrated crane",
+                            "Battle‑tested in multiple conflicts"
+                        ]
+                    },
+                    value_analysis: {
+                        headline: "Expensive per round, but precision reduces collateral damage.",
+                        points: [
+                            "Launcher ~$5M, GMLRS rocket ~$168k",
+                            "ATACMS replacement (PrSM) in development",
+                            "High demand from NATO allies"
+                        ]
+                    },
+                    adaptability: {
+                        headline: "Future PrSM missile extends range to 499+ km.",
+                        points: [
+                            "Precision Strike Missile (PrSM) integration",
+                            "Potential for anti‑ship capability",
+                            "Software updates for improved fire control"
+                        ]
+                    },
+                    history: {
+                        headline: "Developed from MLRS to fill a lighter, wheeled requirement.",
+                        timeline: [
+                            { year: "1996", event: "HIMARS program begins" },
+                            { year: "2005", event: "First unit equipped (US Army)" },
+                            { year: "2022", event: "Extensive use in Ukraine shows effectiveness" }
+                        ]
+                    },
+                    articles: [
+                        { title: "HIMARS in Ukraine: The Game Changer", source: "War on the Rocks",
+                            url: "https://warontherocks.com" },
+                    ]
+                },
+                "eurofighter typhoon": {
+                    name: "Eurofighter Typhoon",
+                    category: "Fighter Jet",
+                    country: "UK / Germany / Italy / Spain",
+                    year_introduced: "2003",
+                    overall_score: 8.8,
+                    score_rationale: "Highly agile multi‑role fighter with excellent air‑to‑air performance.",
+                    value_usd: "~$120M per unit (Tranche 3)",
+                    value_note: "Export price varies; includes support and training package.",
+                    stats: [
+                        { label: "Max Speed", value: "Mach 2.0" },
+                        { label: "Combat Radius", value: "1,389 km" },
+                        { label: "Thrust/Weight", value: "1.15" },
+                        { label: "Units Built", value: "680+" }
+                    ],
+                    combat_capabilities: {
+                        headline: "Delta‑canard design optimized for within‑visual‑range agility.",
+                        points: [
+                            "Captor‑E AESA radar (Tranche 3)",
+                            "Meteor BVRAAM and IRIS‑T short‑range missiles",
+                            "Supercruise capability at Mach 1.2",
+                            "High instantaneous turn rate"
+                        ],
+                        ratings: [
+                            { label: "Lethality", value: 9 },
+                            { label: "Agility", value: 10 },
+                            { label: "Precision", value: 8 },
+                            { label: "Range", value: 7 }
+                        ]
+                    },
+                    integrity: {
+                        headline: "Lightweight construction with extensive use of carbon‑fiber composites.",
+                        points: [
+                            "70% carbon‑fiber composite and titanium",
+                            "Health and usage monitoring system",
+                            "Designed for 6,000 flight hours"
+                        ]
+                    },
+                    uniqueness: {
+                        headline: "Collaborative European 4.5‑gen fighter with high agility.",
+                        points: [
+                            "Quad‑national consortium (Eurofighter GmbH)",
+                            "Twin‑engine delta‑canard layout",
+                            "Meteor missile integration gives unmatched BVR reach"
+                        ]
+                    },
+                    value_analysis: {
+                        headline: "Costly but capable; strong export market.",
+                        points: [
+                            "Unit price ~$120M",
+                            "Export customers: Austria, Saudi Arabia, Oman, Kuwait, Qatar",
+                            "Long‑term support contracts sustain revenue"
+                        ]
+                    },
+                    adaptability: {
+                        headline: "Tranche upgrades keep it relevant.",
+                        points: [
+                            "Tranche 4 with Captor‑E Mk2 radar",
+                            "Litening V targeting pod integration",
+                            "Potential loyal wingman drone control"
+                        ]
+                    },
+                    history: {
+                        headline: "Born from the EFA (European Fighter Aircraft) program.",
+                        timeline: [
+                            { year: "1986", event: "Eurofighter program launched" },
+                            { year: "1994", event: "First flight of prototype" },
+                            { year: "2003", event: "Entered operational service" },
+                            { year: "2018", event: "Tranche 3 deliveries begin" }
+                        ]
+                    },
+                    articles: [
+                        { title: "Eurofighter Typhoon: Still a Formidable Dogfighter", source: "Aviation Week",
+                            url: "https://aviationweek.com" },
+                    ]
+                },
+                "m1 abrams tank": {
+                    name: "M1 Abrams",
+                    category: "Main Battle Tank",
+                    country: "United States",
+                    year_introduced: "1980",
+                    overall_score: 9.0,
+                    score_rationale: "Heavily armored, gas‑turbine powered MBT with unrivaled battlefield record.",
+                    value_usd: "~$10M (M1A2 SEPv3)",
+                    value_note: "Unit cost depends on variant and upgrades.",
+                    stats: [
+                        { label: "Main Gun", value: "120 mm M256" },
+                        { label: "Engine", value: "AGT1500 1,500 hp" },
+                        { label: "Speed", value: "67 km/h" },
+                        { label: "Weight", value: "73.6 tons" }
+                    ],
+                    combat_capabilities: {
+                        headline: "Dominant main battle tank with advanced armor and firepower.",
+                        points: [
+                            "Depleted uranium armor (M1A2)",
+                            "120 mm smoothbore gun with M829A4 APFSDS",
+                            "Trophy APS on latest variants",
+                            "Hunter‑killer fire control system"
+                        ],
+                        ratings: [
+                            { label: "Firepower", value: 9 },
+                            { label: "Protection", value: 10 },
+                            { label: "Mobility", value: 7 },
+                            { label: "Situational Awareness", value: 9 }
+                        ]
+                    },
+                    integrity: {
+                        headline: "Rugged design with blow‑out panels for ammo safety.",
+                        points: [
+                            "Chobham composite armor",
+                            "Ammo compartment isolation with blow‑out panels",
+                            "Gas turbine engine runs on multiple fuels"
+                        ]
+                    },
+                    uniqueness: {
+                        headline: "Gas‑turbine engine provides unique power and silence.",
+                        points: [
+                            "Only modern MBT with a gas turbine",
+                            "Fast acceleration and high reverse speed",
+                            "Battle‑proven in Gulf War, Iraq, Ukraine"
+                        ]
+                    },
+                    value_analysis: {
+                        headline: "Expensive to buy and maintain, but unmatched protection.",
+                        points: [
+                            "M1A2 SEPv3 ~$10M each",
+                            "High fuel consumption; complex logistics",
+                            "Over 10,000 built; operated by 9 nations"
+                        ]
+                    },
+                    adaptability: {
+                        headline: "Continuous modernization through SEP programs.",
+                        points: [
+                            "SEPv3 adds Trophy APS and improved power",
+                            "SEPv4 with new sensors and lethality upgrades",
+                            "AbramsX hybrid‑electric concept demonstrator"
+                        ]
+                    },
+                    history: {
+                        headline: "Replaced the M60 Patton in US service.",
+                        timeline: [
+                            { year: "1972", event: "XM1 program begins" },
+                            { year: "1980", event: "M1 enters service" },
+                            { year: "1991", event: "Dominates in Operation Desert Storm" },
+                            { year: "2023", event: "M1A1 delivered to Ukraine" }
+                        ]
+                    },
+                    articles: [
+                        { title: "M1 Abrams: 40 Years of Armored Dominance", source: "Armor Magazine",
+                            url: "https://armor.com" },
+                    ]
+                }
+            };
+
+            // ──────────────────────────────────────
+            // GLOBALS
+            // ──────────────────────────────────────
+            let searchHistory = [];
+            let queryCount = 0;
+            let lastResult = null;
+
+            // ──────────────────────────────────────
+            // HELPERS
+            // ──────────────────────────────────────
+            function quickSearch(term) {
+                document.getElementById('search-input').value = term;
+                doSearch();
+            }
+
+            function clearResult() {
+                document.getElementById('result-masthead').classList.remove('visible');
+                document.getElementById('articles-section').classList.remove('visible');
+                document.getElementById('intel-cards').innerHTML = '';
+                document.getElementById('export-row').classList.remove('visible');
+                document.getElementById('loading-panel').classList.remove('visible');
+            }
+
+            function findDemoEntry(query) {
+                const q = query.trim().toLowerCase();
+                if (demoData[q]) return demoData[q];
+                // partial matching (simplified)
+                for (let key in demoData) {
+                    if (q.includes(key) || key.includes(q)) return demoData[key];
+                }
+                return null;
+            }
+
+            // ──────────────────────────────────────
+            // MAIN SEARCH (DEMO MODE)
+            // ──────────────────────────────────────
+            function doSearch() {
+                const query = document.getElementById('search-input').value.trim();
+                if (!query) return;
+
+                clearResult();
+                document.getElementById('search-btn').disabled = true;
+
+                // Loading animation
+                const loadPanel = document.getElementById('loading-panel');
+                loadPanel.classList.add('visible');
+                const steps = [
+                    'Scanning military databases...',
+                    'Retrieving combat specifications...',
+                    'Analyzing procurement records & market value...',
+                    'Cross-referencing open-source intelligence...',
+                    'Compiling capability assessment...',
+                    'Generating intelligence brief...',
+                ];
+                const stepsEl = document.getElementById('load-steps');
+                stepsEl.innerHTML = steps.map((s, i) =>
+                    `<div class="load-step" id="ls-${i}"><div class="step-bullet"></div>${s}</div>`
+                ).join('');
+
+                let si = 0;
+                const stepTimer = setInterval(() => {
+                    if (si > 0) document.getElementById(`ls-${si-1}`).className = 'load-step done';
+                    if (si < steps.length) {
+                        document.getElementById(`ls-${si}`).className = 'load-step active';
+                        si++;
+                    } else {
+                        clearInterval(stepTimer);
+                    }
+                }, 420);
+
+                // Look up in demo database
+                const result = findDemoEntry(query);
+
+                setTimeout(() => {
+                    clearInterval(stepTimer);
+                    steps.forEach((_, i) => {
+                        const el = document.getElementById(`ls-${i}`);
+                        if (el) el.className = 'load-step done';
+                    });
+
+                    if (result) {
+                        lastResult = result;
+                        queryCount++;
+                        document.getElementById('q-count').textContent = `${queryCount} QUERIES`;
+                        if (!searchHistory.includes(query)) {
+                            searchHistory.unshift(query);
+                            if (searchHistory.length > 8) searchHistory.pop();
+                        }
+                        setTimeout(() => {
+                            loadPanel.classList.remove('visible');
+                            renderResult(result);
+                        }, 400);
+                    } else {
+                        // Not found
+                        loadPanel.classList.remove('visible');
+                        document.getElementById('intel-cards').innerHTML = `
+                            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:32px;text-align:center;color:var(--text)">
+                                <div style="font-size:1.5rem;margin-bottom:12px">🔎</div>
+                                <div style="font-family:var(--display);color:var(--white);margin-bottom:8px">ENTRY NOT IN DEMO DATABASE</div>
+                                <div style="font-size:0.78rem">IntelProbe demo includes: F-35, Bayraktar TB2, KAAN, S-400, AK-47, HIMARS, Eurofighter, M1 Abrams.<br>Try one of those or contribute to the open‑source project!</div>
+                            </div>`;
+                        document.getElementById('search-btn').disabled = false;
+                    }
+                }, 2200);
+            }
+
+            // ──────────────────────────────────────
+            // RENDER (unchanged from original design)
+            // ──────────────────────────────────────
+            function renderResult(r) {
+                const mh = document.getElementById('result-masthead');
+                document.getElementById('m-id').textContent = `INTEL BRIEF — ${r.category?.toUpperCase() || 'MILITARY SYSTEM'}`;
+                document.getElementById('m-name').textContent = r.name;
+                document.getElementById('m-origin').textContent =
+                    `${r.country} · Est. ${r.year_introduced} · ${r.value_usd}`;
+                document.getElementById('m-score').textContent = r.overall_score;
+
+                const stats = (r.stats || []).slice(0, 4);
+                document.getElementById('m-stats').innerHTML = stats.map(s => `
+                    <div class="mstat">
+                        <div class="mstat-val">${s.value}</div>
+                        <div class="mstat-label">${s.label}</div>
+                    </div>`).join('');
+                mh.classList.add('visible');
+
+                // Articles
+                if (r.articles?.length) {
+                    const ag = document.getElementById('articles-grid');
+                    ag.innerHTML = r.articles.slice(0, 10).map((a, i) => `
+                        <div class="article-card" onclick="window.open('${a.url}','_blank')">
+                            <div class="article-num">// ARTICLE ${String(i+1).padStart(2,'0')}</div>
+                            <div class="article-title">${a.title}</div>
+                            <div class="article-source">↗ ${a.source}</div>
+                        </div>`).join('');
+                    document.getElementById('articles-section').classList.add('visible');
+                }
+
+                const cards = document.getElementById('intel-cards');
+
+                const combatRatings = (r.combat_capabilities?.ratings || []).map(rt => `
+                    <div class="rating-row">
+                        <div class="rating-label">${rt.label}</div>
+                        <div class="rating-bar-wrap">
+                            <div class="rating-bar" style="width:${rt.value*10}%;background:${rt.value>=8?'#E74C3C':rt.value>=6?'#E67E22':'#3B7DD8'}"></div>
+                        </div>
+                        <div class="rating-val">${rt.value}</div>
+                    </div>`).join('');
+
+                const combatPoints = (r.combat_capabilities?.points || []).map(p => `<li>${p}</li>`).join('');
+                const integrityPoints = (r.integrity?.points || []).map(p => `<li>${p}</li>`).join('');
+                const uniquePoints = (r.uniqueness?.points || []).map(p => `<li>${p}</li>`).join('');
+                const valuePoints = (r.value_analysis?.points || []).map(p => `<li>${p}</li>`).join('');
+                const adaptPoints = (r.adaptability?.points || []).map(p => `<li>${p}</li>`).join('');
+
+                const timeline = (r.history?.timeline || []).map(t => `
+                    <div style="display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.75rem;">
+                        <div style="color:var(--gold);font-family:var(--display);font-weight:600;min-width:40px">${t.year}</div>
+                        <div style="color:var(--text)">${t.event}</div>
+                    </div>`).join('');
+
+                cards.innerHTML = `
+                    <div class="section-divider">Intelligence Assessment</div>
+                    <div class="intel-grid">
+                        <div class="intel-card combat full">
+                            <div class="card-eyebrow combat">⚔ Combat Capabilities</div>
+                            <div class="card-content">
+                                <strong>${r.combat_capabilities?.headline || ''}</strong>
+                                <ul>${combatPoints}</ul>
+                                <div style="margin-top:14px">${combatRatings}</div>
+                            </div>
+                        </div>
+                        <div class="intel-card integrity">
+                            <div class="card-eyebrow integrity">🛡 Structural Integrity</div>
+                            <div class="card-content">
+                                <strong>${r.integrity?.headline || ''}</strong>
+                                <ul>${integrityPoints}</ul>
+                            </div>
+                        </div>
+                        <div class="intel-card unique">
+                            <div class="card-eyebrow unique">★ Uniqueness</div>
+                            <div class="card-content">
+                                <strong>${r.uniqueness?.headline || ''}</strong>
+                                <ul>${uniquePoints}</ul>
+                            </div>
+                        </div>
+                        <div class="intel-card value">
+                            <div class="card-eyebrow value">💰 Market Value</div>
+                            <div class="card-content">
+                                <strong>${r.value_analysis?.headline || ''}</strong>
+                                <ul>${valuePoints}</ul>
+                            </div>
+                        </div>
+                        <div class="intel-card adapt">
+                            <div class="card-eyebrow adapt">🔧 Adaptability & Variants</div>
+                            <div class="card-content">
+                                <strong>${r.adaptability?.headline || ''}</strong>
+                                <ul>${adaptPoints}</ul>
+                            </div>
+                        </div>
+                        <div class="intel-card history full gold-accent">
+                            <div class="card-eyebrow history">📅 Brief History</div>
+                            <div class="card-content">
+                                <strong>${r.history?.headline || ''}</strong>
+                                <div style="margin-top:10px">${timeline}</div>
+                            </div>
+                        </div>
+                    </div>`;
+
+                document.getElementById('export-row').classList.add('visible');
+                renderHistory();
+                document.getElementById('search-btn').disabled = false;
+                document.getElementById('intel-cards').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function renderHistory() {
+                if (!searchHistory.length) return;
+                const sec = document.getElementById('search-history');
+                sec.classList.add('visible');
+                document.getElementById('hist-items').innerHTML =
+                    searchHistory.map(q => `<div class="hist-tag" onclick="quickSearch('${q}')">${q}</div>`).join('');
+            }
+
+            function copyBrief() {
+                if (!lastResult) return;
+                const r = lastResult;
+                const text = `INTELPROBE BRIEF: ${r.name}
+        Category: ${r.category} | Origin: ${r.country} | Since: ${r.year_introduced}
+        Overall Score: ${r.overall_score}/10 — ${r.score_rationale}
+        Value: ${r.value_usd} — ${r.value_note}
+
+        COMBAT: ${r.combat_capabilities?.headline}
+        INTEGRITY: ${r.integrity?.headline}
+        UNIQUENESS: ${r.uniqueness?.headline}
+        ADAPTABILITY: ${r.adaptability?.headline}
+        HISTORY: ${r.history?.headline}`;
+                navigator.clipboard.writeText(text).then(() => {
+                    const btn = event.target;
+                    btn.textContent = '✓ Copied';
+                    setTimeout(() => btn.textContent = '📋 Copy Brief', 2000);
+                });
+            }
+
+            // Expose to global scope for onclick handlers
+            window.quickSearch = quickSearch;
+            window.doSearch = doSearch;
+            window.clearResult = clearResult;
+            window.copyBrief = copyBrief;
+        })();
+    </script>
+</body>
+</html>
