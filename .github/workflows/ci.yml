@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main, feat/intelprobe-2]
+    branches: [main, feat/intelprobe-2, fix/intelprobe-ai-response-validation]
   pull_request:
     branches: [main]
 jobs:

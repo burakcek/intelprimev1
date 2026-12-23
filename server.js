@@ -2,7 +2,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { analyze, validateQuery } from './src/analyze.js';
+import { analyze, validateQuery, AnalysisError } from './src/analyze.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
@@ -20,13 +20,15 @@ export function createServer({ analyzer = analyze } = {}) {
       let raw='';
       try {
         for await(const chunk of req) {raw+=chunk;if(Buffer.byteLength(raw)>limit)return send(413,{error:'Request too large'});}
-        const input=JSON.parse(raw);
+        let input;
+        try { input = JSON.parse(raw); }
+        catch { return send(400, { error: 'Invalid request JSON' }); }
         const query=validateQuery(input?.query);
         const result=await analyzer(query);
         return send(200,result);
       } catch(e) {
-        const status=e.status|| (e instanceof SyntaxError?400:502);
-        return send(status,{error:status===502?'Analysis service unavailable':e.message});
+        if (e instanceof AnalysisError) return send(e.status, { error: e.message });
+        return send(502, { error: 'Analysis service unavailable' });
       }
     }
     if(req.method!=='GET') return send(405,{error:'Method not allowed'});
